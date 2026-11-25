@@ -3,9 +3,10 @@ spring:
     name: agropulso-api
 
   datasource:
-    url: ${DATASOURCE_URL:jdbc:postgresql://localhost:5432/agropulso}
-    username: ${DATASOURCE_USERNAME:postgres}
-    password: ${DATASOURCE_PASSWORD:postgres}
+    # Local: DATASOURCE_URL | Render: componentes PG* injetados pelo banco gerenciado
+    url: ${DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:agropulso}}
+    username: ${DATASOURCE_USERNAME:${PGUSER:postgres}}
+    password: ${DATASOURCE_PASSWORD:${PGPASSWORD:postgres}}
 
   jpa:
     hibernate:

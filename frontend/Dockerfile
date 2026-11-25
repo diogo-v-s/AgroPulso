@@ -16,11 +16,15 @@ RUN npm run build -- --configuration production
 # ---- Stage 2: runtime ----
 FROM nginx:1.27-alpine AS runtime
 
-# Config do Nginx (proxy /api -> backend + SPA fallback)
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# envsubst para resolver ${BACKEND_URL} no template do Nginx
+RUN apk add --no-cache gettext
+
+COPY nginx.conf.template /etc/nginx/templates/nginx.conf.template
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 # Copia o bundle gerado (Angular 22 -> dist/<project>/browser)
 COPY --from=build /workspace/dist/agropulso-frontend/browser /usr/share/nginx/html
 
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["/docker-entrypoint.sh"]

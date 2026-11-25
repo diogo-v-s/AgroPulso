@@ -1,0 +1,68 @@
+# ============================================================
+# AgroPulso — Infraestrutura como código para o Render
+# Deploy via: Dashboard -> "Deploy from render.yaml"
+# ============================================================
+
+databases:
+  - name: agropulso-db
+    databaseName: agropulso
+    user: agropulso
+    plan: free
+    region: oregon
+
+services:
+  # ---------- Backend (Spring Boot) ----------
+  - type: web
+    name: agropulso-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      # Conexao com o banco gerenciado (Render injeta os valores)
+      - key: PGHOST
+        fromDatabase:
+          name: agropulso-db
+          property: host
+      - key: PGPORT
+        fromDatabase:
+          name: agropulso-db
+          property: port
+      - key: PGDATABASE
+        fromDatabase:
+          name: agropulso-db
+          property: database
+      - key: PGUSER
+        fromDatabase:
+          name: agropulso-db
+          property: user
+      - key: PGPASSWORD
+        fromDatabase:
+          name: agropulso-db
+          property: password
+      # Seguranca e integracoes (valores cadastrados no painel do Render)
+      - key: JWT_SECRET
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: PROACTIVE_ENABLED
+        value: "true"
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://agropulso-frontend.onrender.com
+
+  # ---------- Frontend (Angular + Nginx) ----------
+  - type: web
+    name: agropulso-frontend
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    envVars:
+      # O Nginx usa essa URL para fazer proxy de /api -> backend
+      - key: BACKEND_URL
+        value: https://agropulso-backend.onrender.com

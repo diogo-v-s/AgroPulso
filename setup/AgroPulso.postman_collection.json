@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "AgroPulso API",
+    "description": "Colecao para testar a API do AgroPulso. Variaveis: baseUrl, accessToken, refreshToken, propertyId, plotId, cropId, alertId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Sem erro 5xx', function () {",
+          "  pm.expect(pm.response.code).to.be.below(500);",
+          "});",
+          "pm.test('Tempo de resposta < 30s', function () {",
+          "  pm.expect(pm.response.responseTime).to.be.below(30000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "propertyId", "value": "" },
+    { "key": "plotId", "value": "" },
+    { "key": "cropId", "value": "" },
+    { "key": "alertId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const d = pm.response.json();",
+                  "  pm.variables.set('accessToken', d.accessToken);",
+                  "  pm.variables.set('refreshToken', d.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produtor Teste\",\n  \"email\": \"produtor{{$randomInt}}@agropulso.test\",\n  \"password\": \"senha12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  pm.variables.set('accessToken', d.accessToken);",
+                  "  pm.variables.set('refreshToken', d.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"diogo@agropulso.test\",\n  \"password\": \"senha12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  pm.variables.set('accessToken', d.accessToken);",
+                  "  pm.variables.set('refreshToken', d.refreshToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/refresh"
+          }
+        },
+        { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Culturas",
+      "item": [
+        {
+          "name": "Listar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const crops = pm.response.json();",
+                  "if (Array.isArray(crops) && crops.length > 0) {",
+                  "  pm.variables.set('cropId', crops[0].id);",
+                  "  console.log('cropId capturado: ' + crops[0].name);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/crops", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } }
+        },
+        { "name": "Buscar por id", "request": { "method": "GET", "url": "{{baseUrl}}/api/crops/{{cropId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Estagios fenologicos", "request": { "method": "GET", "url": "{{baseUrl}}/api/crops/{{cropId}}/stages", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Propriedades",
+      "item": [
+        {
+          "name": "Listar",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/properties", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } }
+        },
+        {
+          "name": "Criar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.variables.set('propertyId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fazenda Teste\",\n  \"address\": \"Rodovia BR-100, km 12\",\n  \"city\": \"Londrina\",\n  \"state\": \"PR\"\n}"
+            },
+            "url": "{{baseUrl}}/api/properties",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }
+          }
+        },
+        { "name": "Buscar", "request": { "method": "GET", "url": "{{baseUrl}}/api/properties/{{propertyId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Listar talhoes", "request": { "method": "GET", "url": "{{baseUrl}}/api/properties/{{propertyId}}/plots", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Talhoes",
+      "item": [
+        {
+          "name": "Criar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.variables.set('plotId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Talhao A\",\n  \"areaHa\": 12.5,\n  \"latitude\": -23.3,\n  \"longitude\": -51.1,\n  \"cropId\": \"11111111-1111-1111-1111-111111111111\",\n  \"plantingDate\": \"2026-10-01\"\n}"
+            },
+            "url": "{{baseUrl}}/api/properties/{{propertyId}}/plots",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }
+          }
+        },
+        { "name": "Buscar", "request": { "method": "GET", "url": "{{baseUrl}}/api/plots/{{plotId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Indicadores", "request": { "method": "GET", "url": "{{baseUrl}}/api/plots/{{plotId}}/indicators", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Alertas e Dashboard",
+      "item": [
+        { "name": "Listar alertas abertos", "request": { "method": "GET", "url": "{{baseUrl}}/api/alerts", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Histórico de alertas (ALL)", "request": { "method": "GET", "url": "{{baseUrl}}/api/alerts?status=ALL", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Dashboard filtrado por propriedade", "request": { "method": "GET", "url": "{{baseUrl}}/api/dashboard?propertyId={{propertyId}}", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Serie de chuva 14d", "request": { "method": "GET", "url": "{{baseUrl}}/api/plots/{{plotId}}/rain-series?days=14", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Janelas de pulverizacao", "request": { "method": "GET", "url": "{{baseUrl}}/api/plots/{{plotId}}/spray-windows", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Diario de campo",
+      "item": [
+        {
+          "name": "Registrar leitura",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"date\": \"2026-11-25\",\n  \"rainMm\": 12.5,\n  \"note\": \"Leitura local\"\n}" },
+            "url": "{{baseUrl}}/api/plots/{{plotId}}/field-diary/rain",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }
+          }
+        },
+        {
+          "name": "Registrar atividade",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"date\": \"2026-11-25\",\n  \"type\": \"ADUBACAO\",\n  \"product\": \"Urea\",\n  \"note\": \"Antes da chuva\"\n}" },
+            "url": "{{baseUrl}}/api/plots/{{plotId}}/field-diary/activities",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }
+          }
+        },
+        { "name": "Diario completo", "request": { "method": "GET", "url": "{{baseUrl}}/api/plots/{{plotId}}/field-diary?days=14", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    },
+    {
+      "name": "Ingestao (ADMIN)",
+      "item": [
+        { "name": "Historico NASA POWER", "request": { "method": "POST", "url": "{{baseUrl}}/api/ingestion/history", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } },
+        { "name": "Previsao OpenWeather", "request": { "method": "POST", "url": "{{baseUrl}}/api/ingestion/forecast", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] } } }
+      ]
+    }
+  ]
+}

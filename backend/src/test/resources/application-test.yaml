@@ -1,0 +1,2 @@
+jwt:
+  secret: test-secret-com-pelo-menos-32-caracteres-123456789

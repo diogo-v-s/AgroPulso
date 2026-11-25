@@ -1,0 +1,26 @@
+# Segredos — NUNCA commitar
+.env
+.env.*
+!.env.example
+
+# Logs da aplicação e testes
+*.log
+setup/*.log
+
+# Backend
+backend/target/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+setup/install-log.txt
+setup/test-out.txt

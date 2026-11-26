@@ -30,6 +30,10 @@ jwt:
   access-token-ttl-ms: ${JWT_ACCESS_TTL_MS:900000}
   refresh-token-ttl-ms: ${JWT_REFRESH_TTL_MS:604800000}
 
+google:
+  # Client ID do OAuth2 (Google Cloud Console -> Credenciais)
+  client-id: ${GOOGLE_CLIENT_ID:}
+
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}

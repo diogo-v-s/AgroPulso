@@ -84,3 +84,4 @@ Para inspecionar o banco: `docker compose --profile tools up -d pgadmin` → `ht
 - [`docs/ci.md`](docs/ci.md) — GitHub Actions (testes + build das imagens)
 - [`docs/seguranca.md`](docs/seguranca.md) — auditoria de segurança e endurecimento
 - [`docs/deploy.md`](docs/deploy.md) — deploy no Render (render.yaml + variáveis)
+- [`docs/auth.md`](docs/auth.md) — cadastro completo, login e login com Google

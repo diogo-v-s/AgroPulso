@@ -1,13 +1,13 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { IconComponent } from '../../shared/components/icon.component';
 
 @Component({
   selector: 'ap-login',
   standalone: true,
-  imports: [FormsModule, IconComponent],
+  imports: [FormsModule, IconComponent, RouterLink],
   template: `
     <div class="login-page">
       <div class="panel">
@@ -39,7 +39,13 @@ import { IconComponent } from '../../shared/components/icon.component';
               @if (loading()) { <span class="spinner"></span> } @else { Entrar }
             </button>
           </form>
-          <p class="signup">Ainda não tem conta? <a href="#" (click)="goRegister($event)">Cadastre-se</a></p>
+
+          @if (googleAvailable()) {
+            <div class="divider"><span>ou</span></div>
+            <div #googleBtn class="google-btn"></div>
+          }
+
+          <p class="signup">Ainda não tem conta? <a routerLink="/register">Cadastre-se</a></p>
         </div>
         <a routerLink="/" class="back">← Voltar para o início</a>
       </div>
@@ -60,6 +66,9 @@ import { IconComponent } from '../../shared/components/icon.component';
     .password input { width:100%; padding-right:44px; }
     .password button { position:absolute; right:6px; top:6px; width:32px; height:30px;
       border:0; background:transparent; color:var(--color-text-secondary); cursor:pointer; }
+    .divider { display:flex; align-items:center; gap:12px; margin:20px 0 16px; color:var(--color-text-secondary); font-size:12px; }
+    .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--color-border); }
+    .google-btn { display:flex; justify-content:center; min-height:40px; }
     .alert-error { display:flex; align-items:center; gap:8px; background:#FBEAE8; color:var(--color-danger);
       padding:10px 14px; border-radius:var(--radius-md); font-size:13px; margin-bottom:16px; }
     .signup { text-align:center; font-size:13px; margin:20px 0 0; color:var(--color-text-secondary); }
@@ -68,7 +77,7 @@ import { IconComponent } from '../../shared/components/icon.component';
       font-size:13px; text-decoration:none; text-shadow:0 1px 4px rgba(0,0,0,.4); }
   `]
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
 
@@ -77,6 +86,53 @@ export class LoginComponent {
   show = signal(false);
   loading = signal(false);
   error = signal('');
+  googleAvailable = signal(false);
+  googleBtn = viewChild<ElementRef>('googleBtn');
+
+  ngOnInit(): void {
+    this.auth.googleClientId().subscribe(clientId => {
+      if (clientId) {
+        this.googleAvailable.set(true);
+        this.loadGoogleButton(clientId);
+      }
+    });
+  }
+
+  private loadGoogleButton(clientId: string): void {
+    const render = () => {
+      const el = this.googleBtn()?.nativeElement as HTMLElement | undefined;
+      if (!el || !window.google) return;
+      (window.google as any).accounts.id.initialize({
+        client_id: clientId,
+        callback: (res: any) => this.onGoogleToken(res.credential)
+      });
+      (window.google as any).accounts.id.renderButton(el, {
+        theme: 'outline', size: 'large', width: 356, text: 'signin_with', shape: 'rectangular'
+      });
+    };
+
+    const existing = document.getElementById('gsi-script');
+    if (existing) { render(); return; }
+    const script = document.createElement('script');
+    script.id = 'gsi-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = render;
+    document.head.appendChild(script);
+  }
+
+  private onGoogleToken(idToken: string): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.auth.loginWithGoogle(idToken).subscribe({
+      next: () => this.router.navigate(['/app/dashboard']),
+      error: (e) => {
+        this.error.set(e?.error?.message ?? 'Não foi possível entrar com Google.');
+        this.loading.set(false);
+      }
+    });
+  }
 
   submit(): void {
     this.loading.set(true);
@@ -84,17 +140,6 @@ export class LoginComponent {
     this.auth.login(this.email, this.password).subscribe({
       next: () => this.router.navigate(['/app/dashboard']),
       error: () => { this.error.set('E-mail ou senha inválidos.'); this.loading.set(false); }
-    });
-  }
-
-  goRegister(e: Event): void {
-    e.preventDefault();
-    const name = prompt('Nome completo:');
-    if (!name) return;
-    this.loading.set(true);
-    this.auth.register(name, this.email, this.password).subscribe({
-      next: () => this.router.navigate(['/app/dashboard']),
-      error: () => { this.error.set('Não foi possível cadastrar. Verifique os dados.'); this.loading.set(false); }
     });
   }
 }

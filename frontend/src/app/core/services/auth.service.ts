@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { AuthResponse, User } from '../models/api.models';
 
 const TOKEN_KEY = 'agropulso_access_token';
@@ -26,14 +26,25 @@ export class AuthService {
     );
   }
 
-  register(name: string, email: string, password: string): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.api}/register`, { name, email, password }).pipe(
+  register(data: { name: string; email: string; password: string; confirmPassword: string; phone?: string }): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.api}/register`, data).pipe(
       tap(res => this.persist(res))
     );
   }
 
   refresh(refreshToken: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.api}/refresh`, { refreshToken }).pipe(
+      tap(res => this.persist(res))
+    );
+  }
+
+  googleClientId(): Observable<string> {
+    return this.http.get<{ clientId: string }>(`${this.api}/google/client-id`)
+      .pipe(map(res => res.clientId ?? ''));
+  }
+
+  loginWithGoogle(idToken: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.api}/google`, { idToken }).pipe(
       tap(res => this.persist(res))
     );
   }

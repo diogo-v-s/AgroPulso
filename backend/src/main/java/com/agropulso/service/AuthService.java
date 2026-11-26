@@ -56,12 +56,16 @@ public class AuthService {
         if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email ja cadastrado");
         }
+        if (!request.password().equals(request.confirmPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As senhas nao coincidem");
+        }
         User user = userRepository.save(User.builder()
                 .name(request.name().trim())
                 .email(email)
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .role(Role.PRODUTOR)
                 .enabled(true)
+                .phone(request.phone() == null || request.phone().isBlank() ? null : request.phone().trim())
                 .build());
 
         auditSafe(user.getId(), "REGISTER", "USER", user.getId().toString());
@@ -123,6 +127,11 @@ public class AuthService {
         return userRepository.findById(currentUser.id())
                 .map(UserDto::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario nao encontrado"));
+    }
+
+    /** Emite o par de tokens para um usuario ja autenticado (usado tambem pelo login com Google). */
+    public AuthResponse issueTokensFor(User user) {
+        return issueTokens(user);
     }
 
     private AuthResponse issueTokens(User user) {

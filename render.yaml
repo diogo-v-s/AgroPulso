@@ -52,6 +52,8 @@ services:
         value: "true"
       - key: CORS_ALLOWED_ORIGINS
         value: https://agropulso-frontend.onrender.com
+      - key: GOOGLE_CLIENT_ID
+        sync: false
 
   # ---------- Frontend (Angular + Nginx) ----------
   - type: web

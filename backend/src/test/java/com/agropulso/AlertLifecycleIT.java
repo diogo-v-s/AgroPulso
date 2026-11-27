@@ -108,7 +108,7 @@ class AlertLifecycleIT extends AbstractPostgresIT {
                         .param("status", "ACKNOWLEDGED")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Transicao de status invalida")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("dados enviados sao invalidos")));
     }
 
     @Test

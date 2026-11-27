@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, viewChild, ElementRef } from '@angul
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { errorMessage } from '../../core/error-message';
 import { IconComponent } from '../../shared/components/icon.component';
 
 @Component({
@@ -128,7 +129,7 @@ export class LoginComponent implements OnInit {
     this.auth.loginWithGoogle(idToken).subscribe({
       next: () => this.router.navigate(['/app/dashboard']),
       error: (e) => {
-        this.error.set(e?.error?.message ?? 'Não foi possível entrar com Google.');
+        this.error.set(errorMessage(e, 'Não foi possível entrar com Google. Tente novamente ou contate o suporte.'));
         this.loading.set(false);
       }
     });

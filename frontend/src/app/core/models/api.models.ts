@@ -219,4 +219,5 @@ export interface ApiError {
   message: string;
   path: string;
   fieldErrors?: Record<string, string>;
+  referenceId?: string;
 }

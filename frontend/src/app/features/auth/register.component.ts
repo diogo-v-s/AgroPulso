@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { errorMessage } from '../../core/error-message';
 import { IconComponent } from '../../shared/components/icon.component';
 
 @Component({
@@ -141,7 +142,7 @@ export class RegisterComponent {
     this.auth.register(this.data).subscribe({
       next: () => this.router.navigate(['/app/dashboard']),
       error: (e) => {
-        this.error.set(e?.error?.message ?? 'Não foi possível criar a conta. Tente novamente.');
+        this.error.set(errorMessage(e, 'Não foi possível criar a conta. Tente novamente ou contate o suporte.'));
         this.loading.set(false);
       }
     });

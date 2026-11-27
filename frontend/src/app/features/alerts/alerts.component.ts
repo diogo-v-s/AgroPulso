@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ApiService } from '../../core/services/api.service';
+import { errorMessage } from '../../core/error-message';
 import { Alert, AlertStatus } from '../../core/models/api.models';
 import { IconComponent } from '../../shared/components/icon.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge.component';
@@ -162,7 +163,7 @@ export class AlertsComponent implements OnInit {
       },
       error: err => {
         this.saving.set(false);
-        this.error.set(err?.error?.message ?? 'Não foi possível atualizar o alerta.');
+        this.error.set(errorMessage(err, 'Não foi possível atualizar o alerta. Tente novamente.'));
       }
     });
   }

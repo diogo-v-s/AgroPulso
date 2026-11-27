@@ -3,37 +3,41 @@
 ## Correção implementada nesta sessão
 
 ### Histórico de login/auditoria à prova de falha
-`AuthService` — `recordSafe()` e `auditSafe()` envolvem `LoginHistoryService.record()` e `auditLogRepository.save()` em `try/catch`, logando `WARN` sem propagar. Antes, uma falha no banco ao gravar o log:
-- mascarava o `401` de senha errada (virava 500), e
-- impedia um **login correto** de emitir tokens.
+`AuthService` — `recordSafe()` e `auditSafe()` envolvem `LoginHistoryService.record()` e `auditLogRepository.save()` em `try/catch`, logando `WARN` sem propagar. Antes, uma falha no banco ao gravar o log mascarava o 401 ou impedia um login correto.
 
-Testes: `falhaAoGravarHistoricoNaoMascara401DoLogin` e `falhaAoGravarHistoricoNaoImpedeLoginCorreto`.
+### Mensagens de erro seguras (code review)
+`ApiExceptionHandler` — revisado para garantir que **nenhum detalhe técnico** chega ao usuário:
+
+| Situação | Antes | Depois |
+|---|---|---|
+| `ResponseStatusException` | repassava `ex.getReason()` literal | mensagem genérica por status; motivo original vai para o log |
+| 500 | "Erro interno. Referência: ..." | mensagem orientando a tentar de novo e contatar suporte com o código |
+| `DataIntegrityViolationException` | "Registro duplicado ou violacao de integridade" | mensagem amigável |
+| `AccessDeniedException` | "Acesso negado" | mensagem mais clara |
+
+Todas as respostas incluem `referenceId` (quando aplicável). O stack completo e o motivo real ficam **apenas no log do servidor**, correlacionados por esse ID. O front (`error-message.ts`) exibe a mensagem segura e, quando há ref, mostra "(Código: ...)" para o usuário informar ao suporte.
+
+### Login com Google — correções
+- Client ID corrigido (havia sido copiado com dígitos/letras trocados)
+- `findOrCreateUser()` tolera concorrência de duplo clique (race condition / `ObjectOptimisticLockingFailureException`)
 
 ## Auditoria completa (acheados e tratamento)
 
 | ID | Severidade | Achado | Status |
 |---|---|---|---|
-| F1 | CRÍTICA | `JWT_SECRET` com default fraco no código | ✅ **Corrigido** — `${JWT_SECRET}` sem fallback + `@PostConstruct` que exige ≥32 chars e falha no startup |
-| F2 | ALTA | Usuário desativado continuava autenticado / renovava token | ✅ **Corrigido** — filtro rejeita `!isEnabled()` e `refresh()` também verifica |
-| F3 | MÉD-ALTA | Race condition + sem detecção de reuso no refresh token | ⚠️ Pendente (ver abaixo) |
-| F4 | MÉDIA | `ex.getMessage()` vazado em 500 | ✅ **Corrigido** — mensagem genérica com `correlationId`; stack só no log |
-| F5 | MÉDIA | Sem rate limiting/lockout em `/login` | ⚠️ Pendente (recomendado antes de produção) |
-| F6 | MÉD-BAIXA | API key da OpenWeather vazável no log | ✅ **Corrigido** — loga só classe da exceção + mensagem com `appid` mascarado |
-| F7 | BAIXA | `X-Forwarded-For` confiado cegamente | ℹ️ Impacto apenas forense hoje |
-| F8 | BAIXA | Enumeração de contas no register + side-channel temporal no login | ℹ️ Baixo risco; register pode usar mensagem genérica |
-| F9 | INFO | Claim `role` no JWT é ignorado (banco é a fonte) | ✅ Correto por design (defense-in-depth) |
+| F1 | CRÍTICA | `JWT_SECRET` com default fraco | ✅ Corrigido — sem fallback + validação no startup |
+| F2 | ALTA | Usuário desativado continuava autenticado | ✅ Corrigido — filtro e `refresh()` verificam `isEnabled()` |
+| F3 | MÉD-ALTA | Race condition no refresh token | ⚠️ Pendente |
+| F4 | MÉDIA | `ex.getMessage()` vazado em 500 | ✅ Corrigido (reforçado nesta sessão) |
+| F5 | MÉDIA | Sem rate limiting em `/login` | ⚠️ Pendente |
+| F6 | MÉD-BAIXA | API key da OpenWeather vazável no log | ✅ Corrigido |
+| F7 | BAIXA | `X-Forwarded-For` confiado cegamente | ℹ️ Impacto forense apenas |
 
-### Itens confirmados corretos
-- **IDOR / isolamento multi-tenant**: todas as entradas de ID do cliente passam por `findAccessibleById`/`requireOwner`; nenhum IDOR encontrado
-- **Injeção JPQL/SQL**: único `@Query` usa parâmetros nomeados; sem concatenação
-- **DTOs**: nenhum expõe `passwordHash` ou `tokenHash`
-- **CSRF/CORS**: corretos para API stateless com Bearer
-- **BCrypt** para senha; refresh token com 256 bits de entropia salvo só como hash
+### Confirmados corretos
+- IDOR / isolamento multi-tenant, injeção JPQL, DTOs sem segredos, CSRF/CORS, BCrypt, refresh token com hash.
 
-## Pendências recomendadas antes de produção
-
-1. **F3 — refresh token**: usar `UPDATE ... WHERE revoked_at IS NULL` atômico (ou lock pessimista) e revogar a família de tokens em caso de reuso
-2. **F5 — rate limiting**: Bucket4j ou gateway, por IP + e-mail, com bloqueio progressivo
-3. **Timeouts nos `RestClient`** (NASA/OpenWeather/Nominatim): hoje não configurados — risco de esgotar threads/conexões com APIs externas lentas
-4. **Compartilhar o lock** do `IngestionScheduler` com o endpoint manual de ingestion (evita escrita concorrente)
-5. Gerar `JWT_SECRET` forte (ex: `openssl rand -base64 48`) no Render
+## Pendências antes de produção
+1. F3 — lock atômico no refresh + detecção de reuso
+2. F5 — rate limiting/lockout no login
+3. Timeouts nos `RestClient` externos
+4. Lock compartilhado entre scheduler e ingestion manual

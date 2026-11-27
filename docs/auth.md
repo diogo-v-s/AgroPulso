@@ -46,7 +46,7 @@ Botão do Google (front) → ID token → POST /api/auth/google → back valida 
 - Tipo: **Aplicativo da Web**
 - Origens JavaScript autorizadas: `http://localhost:4200`, `http://localhost`, `https://agropulso-frontend.onrender.com`
 - URIs de redirecionamento: as mesmas URLs
-- Client ID: `107531647481-mpancok2di8adsaouib71pd7v3int1vr.apps.googleusercontent.com`
+- Client ID: `1075316417481-mpancok2di8adsaoiub71pd7v3int1vr.apps.googleusercontent.com`
 - **Client Secret não é usado** neste fluxo
 
 > Configurações novas do Google podem levar de minutos a horas para propagar. O back trata falha de validação com 401 amigável.

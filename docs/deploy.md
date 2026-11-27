@@ -36,7 +36,7 @@
 | `OPENWEATHER_API_KEY` | chave real validada |
 | `PROACTIVE_ENABLED` | `true` |
 | `CORS_ALLOWED_ORIGINS` | `https://agropulso-frontend.onrender.com` |
-| `GOOGLE_CLIENT_ID` | `107531647481-mpancok2di8adsaouib71pd7v3int1vr.apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_ID` | `1075316417481-mpancok2di8adsaoiub71pd7v3int1vr.apps.googleusercontent.com` |
 
 ### Frontend
 | Variável | Valor |

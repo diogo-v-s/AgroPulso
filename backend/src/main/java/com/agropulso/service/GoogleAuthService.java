@@ -62,7 +62,7 @@ public class GoogleAuthService {
         }
 
         String normalized = email.trim().toLowerCase();
-        User user = userRepository.findByEmail(normalized).orElseGet(() -> createFromGoogle(payload, normalized));
+        User user = findOrCreateUser(payload, normalized);
 
         if (!user.isEnabled()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Usuario desativado");
@@ -91,6 +91,24 @@ public class GoogleAuthService {
         }
     }
 
+    /**
+     * Busca ou cria o usuario de forma tolerante a concorrencia (duplo clique no botao
+     * do Google pode disparar duas requisicoes simultaneas). Se outra transacao criar
+     * o usuario primeiro, capturamos a violacao e buscamos o registro ja existente.
+     */
+    private User findOrCreateUser(JsonWebToken.Payload payload, String email) {
+        return userRepository.findByEmail(email).orElseGet(() -> {
+            try {
+                return createFromGoogle(payload, email);
+            } catch (org.springframework.dao.DataIntegrityViolationException |
+                     org.springframework.orm.ObjectOptimisticLockingFailureException e) {
+                log.debug("Usuario {} criado por requisicao concorrente; buscando novamente", email);
+                return userRepository.findByEmail(email)
+                        .orElseThrow(() -> e);
+            }
+        });
+    }
+
     private User createFromGoogle(JsonWebToken.Payload payload, String email) {
         Object nameObj = payload.get("name");
         String name = nameObj != null ? nameObj.toString() : email.split("@")[0];
@@ -99,8 +117,8 @@ public class GoogleAuthService {
         RANDOM.nextBytes(bytes);
         String randomPassword = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 
+        // Sem ID manual: @GeneratedValue(UUID) gera o ID na insercao (persist, nao merge)
         return userRepository.save(User.builder()
-                .id(UUID.randomUUID())
                 .name(name)
                 .email(email)
                 .passwordHash(passwordEncoder.encode(randomPassword))

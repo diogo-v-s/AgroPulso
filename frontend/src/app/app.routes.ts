@@ -5,6 +5,8 @@ export const routes: Routes = [
   { path: '', loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent) },
   { path: 'login', loadComponent: () => import('./features/auth/login.component').then(m => m.LoginComponent) },
   { path: 'register', loadComponent: () => import('./features/auth/register.component').then(m => m.RegisterComponent) },
+  { path: 'privacidade', loadComponent: () => import('./features/legal/privacy.component').then(m => m.PrivacyComponent) },
+  { path: 'termos', loadComponent: () => import('./features/legal/terms.component').then(m => m.TermsComponent) },
   {
     path: 'app',
     canActivate: [authGuard],

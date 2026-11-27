@@ -74,7 +74,7 @@ import { IconComponent } from '../../shared/components/icon.component';
             <div class="terms">
               <label class="check">
                 <input type="checkbox" [(ngModel)]="accepted" name="accepted" required>
-                <span>Li e concordo com os termos de uso e a política de privacidade.</span>
+                <span>Li e concordo com os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span>
               </label>
               @if (!accepted && submitted()) { <span class="error">Você precisa aceitar os termos.</span> }
             </div>
@@ -110,6 +110,7 @@ import { IconComponent } from '../../shared/components/icon.component';
     .terms { margin:6px 0 18px; }
     .check { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--color-text-secondary); cursor:pointer; }
     .check input { margin-top:2px; accent-color:var(--color-primary); }
+    .check a { color:var(--color-primary-light); font-weight:600; }
     .full { width:100%; height:44px; }
     .alert-error { display:flex; align-items:center; gap:8px; background:#FBEAE8; color:var(--color-danger);
       padding:10px 14px; border-radius:var(--radius-md); font-size:13px; margin-bottom:16px; }

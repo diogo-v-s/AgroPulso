@@ -14,8 +14,10 @@ server {
         proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        # NAO repassar X-Forwarded-For: o Render usa esse header para detectar
+        # loops e acabava respondendo 508 (os IPs se acumulavam a cada salto)
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Proto https;
     }
 
     # SPA fallback: rotas do Angular (ex: /app/dashboard) servem o index.html

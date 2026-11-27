@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { apiBase } from '../api-base';
 import { Observable } from 'rxjs';
 import {
   Alert, Crop, CropStage, Dashboard, FieldActivity, FieldDiaryResponse, Indicator, Plot, PlotDetail,
@@ -9,7 +10,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  private base = '/api';
+  private get base(): string { return apiBase(); }
 
   crops(): Observable<Crop[]> { return this.http.get<Crop[]>(`${this.base}/crops`); }
   cropStages(cropId: string): Observable<CropStage[]> {

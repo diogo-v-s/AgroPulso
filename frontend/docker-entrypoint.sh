@@ -1,9 +1,11 @@
 #!/bin/sh
 set -eu
 
-# Substitui ${BACKEND_URL} no template e grava a config final do Nginx.
-# Valor padrao mantem o docker-compose local funcionando.
-export BACKEND_URL="${BACKEND_URL:-http://backend:8080}"
-envsubst '${BACKEND_URL}' < /etc/nginx/templates/nginx.conf.template > /etc/nginx/conf.d/default.conf
+# Escreve a configuracao de runtime lida pelo Angular (see core/api-base.ts).
+# - Render: API_BASE_URL=https://agropulso-backend.onrender.com (browser chama direto, CORS)
+# - Local:  vazio -> Angular usa /api relativo e o proxy do Nginx repassa ao backend
+cat > /usr/share/nginx/html/config.js <<EOF
+window.APRO_API_URL = "${API_BASE_URL:-}";
+EOF
 
 exec nginx -g 'daemon off;'

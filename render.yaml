@@ -65,6 +65,7 @@ services:
     dockerfilePath: ./frontend/Dockerfile
     dockerContext: ./frontend
     envVars:
-      # URL publica do backend (o proxy do Nginx repassa /api para ca)
-      - key: BACKEND_URL
+      # Browser chama o backend DIRETO (CORS), sem proxy entre servicos do Render
+      # (proxy entre servicos gerava 508 Loop Detected)
+      - key: API_BASE_URL
         value: https://agropulso-backend.onrender.com

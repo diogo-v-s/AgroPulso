@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, map, tap } from 'rxjs';
 import { AuthResponse, User } from '../models/api.models';
+import { apiBase } from '../api-base';
 
 const TOKEN_KEY = 'agropulso_access_token';
 const REFRESH_KEY = 'agropulso_refresh_token';
@@ -11,7 +12,7 @@ const REFRESH_KEY = 'agropulso_refresh_token';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private api = '/api/auth';
+  private get api(): string { return `${apiBase()}/auth`; }
 
   currentUser = signal<User | null>(null);
 

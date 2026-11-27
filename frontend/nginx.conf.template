@@ -8,6 +8,10 @@ server {
     # Local (compose): http://backend:8080 | Render: https://agropulso-backend.onrender.com
     location /api/ {
         proxy_pass ${BACKEND_URL};
+        # SNI e necessario para o TLS do Render; verificacao desligada porque
+        # o trafego e interno a propria infraestrutura do Render
+        proxy_ssl_server_name on;
+        proxy_ssl_verify off;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

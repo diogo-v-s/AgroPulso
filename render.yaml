@@ -65,10 +65,6 @@ services:
     dockerfilePath: ./frontend/Dockerfile
     dockerContext: ./frontend
     envVars:
-      # Rede INTERNA do Render: evita loop de proxy e reduz latencia.
-      # fromService hostport -> "agropulso-backend:10000"
-      - key: BACKEND_HOSTPORT
-        fromService:
-          type: web
-          name: agropulso-backend
-          property: hostport
+      # URL publica do backend (o proxy do Nginx repassa /api para ca)
+      - key: BACKEND_URL
+        value: https://agropulso-backend.onrender.com
